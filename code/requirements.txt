@@ -1,0 +1,6 @@
+# Python 3.12.14. Direct dependencies of all fifteen numerical and figure stages.
+numpy==2.3.5
+scipy==1.17.0
+matplotlib==3.10.8
+# Editable Word document assembly
+python-docx==1.2.0

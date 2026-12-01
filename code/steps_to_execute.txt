@@ -1,0 +1,90 @@
+Reproduce the magnetic shear-layer inverse study
+
+1. Prepare a working folder
+
+   Clone the GitHub repository or extract the research ZIP. The project root is the folder that contains
+   code/ and results/. To reproduce all calculations from scratch, copy the
+   complete code/ directory into a fresh project root. The program creates
+   results/ there. Running it in a previously used folder replaces generated
+   files with the same names.
+
+   Install 64-bit Python 3.12. The archived calculation used Python 3.12.14.
+   The code generates all synthetic observations. No external dataset, API
+   key, GPU or machine-learning framework is required.
+
+2. Install the packages and start the complete run
+
+   Open a terminal at the project root. Use the commands for your system.
+   Activation of the virtual environment is optional with these commands.
+
+   Windows PowerShell
+     py -3.12 -m venv .venv
+     .\.venv\Scripts\python.exe -m pip install -r code/requirements.txt
+     .\.venv\Scripts\python.exe code/run_study.py
+
+   macOS or Linux
+     python3.12 -m venv .venv
+     ./.venv/bin/python -m pip install -r code/requirements.txt
+     ./.venv/bin/python code/run_study.py
+
+   The runner uses three parallel workers for the frequency grids and one
+   linear-algebra thread per worker. Add --workers 1 on a small computer.
+   The run manifest records the elapsed time on your machine. The console reports the current stage. Output is
+   saved to results/stage_logs/. If a stage fails, read its named log and
+   restart the same command after correcting the issue.
+
+3. Locate the results
+
+   results/run_manifest.json records the measured time, versions, script
+   hashes and output files for each stage. results/data_dictionary.md
+   describes the archived tables and figure sources. The original case set
+   has 128 tanh test pairs, 764 accepted frequency values out of 768, and
+   124 cases with six accepted modes. Trial counts, masks, quantiles and
+   numerical tolerances are reported separately in the result tables.
+
+4. Run a specific stage if needed
+
+   The master program executes the following scripts in order. Pass a
+   single script to the environment's Python in place of code/run_study.py
+   when preceding stages' files already exist.
+
+   01 verify_spectrum.py         check spectra, analytical limits, energy and derivatives
+   02 diagnose_flux.py           evaluate off-grid eigenfunction residuals
+   03 plot_solver.py             generate the forward-solver figure
+   04 build_inverse_data.py      generate model, test and alternate-profile frequencies
+   05 inverse_benchmark.py       fit inverse models and evaluate observation designs
+   06 ambiguity_analysis.py      search separated pairs and bootstrap paired differences
+   07 two_point_limit.py         refine the selected six-mode discrimination bound
+   08 identifiability.py         map local conditioning and compare separated states
+   09 local_geometry.py          differentiate spectra at independent test states
+   10 inverse_refinement.py      repeat inversion with a finer model lookup table
+   11 profile_uncertainty.py     fit known, fixed and unknown profile families
+   12 plot_inverse_mechanism.py  draw ambiguity and profile-mismatch figures
+   13 sensor_traces.py           generate traces, fit frequencies and infer parameters
+   14 neural_trial.py            compare a neural trial space and direct spectral fitting
+
+   15 plot_extended_results.py   draw the five Extended Data figures from the numerical results
+
+   The settings in the scripts define the model ranges, sampling and noise.
+   The main inverse study uses seed 291041 for the parameter design, 517022
+   for measurement draws and 8319 for the paired case bootstrap. The
+   three-profile comparison uses 66311, the sensor experiment uses 907314
+   and the neural pilot uses 55301 with feature seeds 17, 23 and 47.
+
+   All frequencies and parameters are dimensionless. Floating-point
+   eigenvalue ordering, convergence close to thresholds and elapsed times
+   can vary with BLAS/LAPACK, operating system and processor.
+
+5. Manuscript files
+
+   The numerical pipeline regenerates the scientific results and figures.
+   The editable article and supplementary documents are supplied as
+   separate files. Python dependencies are listed in requirements.txt.
+   The optional build_tex.sh script documents the separate Pandoc/XeLaTeX
+   typesetting workflow for a Markdown source file.
+
+   If you also have the accompanying full research ZIP, to rebuild the Word files retain article/, bibliography/ and editorial/
+   from the ZIP, install Pandoc on the executable path, then run
+   python code/prepare_article.py from the project root using the same
+   virtual environment. The supplied article source and documents already
+   contain the results of the archived run.
